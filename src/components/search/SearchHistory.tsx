@@ -1,6 +1,7 @@
 import type { SearchHistory as SearchHistoryType } from '@/types';
 import { Button } from '@components/common';
 import { formatRelativeTime } from '@/utils';
+import { History, ArrowUpRight, Trash2 } from 'lucide-react';
 
 interface SearchHistoryProps {
   history: SearchHistoryType[];
@@ -18,25 +19,34 @@ export const SearchHistory = ({
   }
 
   return (
-    <div className="mb-4">
+    <div className="mb-6">
       <div className="flex items-center justify-between mb-3">
-        <h3 className="font-semibold text-sm">Recent Searches</h3>
-        <Button variant="ghost" size="sm" onClick={onClearHistory} className="!text-xs">
+        <div className="flex items-center gap-2">
+          <History className="w-5 h-5 text-primary" />
+          <h3 className="font-semibold">Recent Searches</h3>
+        </div>
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={onClearHistory}
+          className="text-xs gap-1 text-text-light-secondary dark:text-text-dark-secondary hover:text-red-500"
+        >
+          <Trash2 className="w-3 h-3" />
           Clear all
         </Button>
       </div>
 
       <div className="space-y-2">
-        {history.map((item) => (
+        {history.slice(0, 5).map((item) => (
           <div
             key={item.timestamp}
             onClick={() => onSelectHistory(item.query)}
-            className="flex items-center justify-between p-3 rounded-lg bg-background-light-secondary dark:bg-background-dark-secondary hover:bg-background-light-tertiary dark:hover:bg-background-dark-tertiary cursor-pointer transition-colors"
+            className="group flex items-center justify-between p-3 rounded-lg card hover:shadow-md cursor-pointer transition-all active:scale-[0.98]"
           >
-            <div className="flex items-center space-x-3 flex-1 min-w-0">
-              <span className="text-text-light-secondary dark:text-text-dark-secondary">
-                🔍
-              </span>
+            <div className="flex items-center gap-3 flex-1 min-w-0">
+              <div className="p-2 rounded-lg bg-primary/10 group-hover:bg-primary/20 transition-colors">
+                <History className="w-4 h-4 text-primary" />
+              </div>
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-medium truncate">{item.query}</p>
                 <p className="text-xs text-text-light-secondary dark:text-text-dark-secondary">
@@ -44,9 +54,7 @@ export const SearchHistory = ({
                 </p>
               </div>
             </div>
-            <span className="text-text-light-secondary dark:text-text-dark-secondary text-xl">
-              ↗
-            </span>
+            <ArrowUpRight className="w-4 h-4 text-text-light-secondary dark:text-text-dark-secondary group-hover:text-primary transition-colors" />
           </div>
         ))}
       </div>

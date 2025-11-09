@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { useTheme } from '@hooks/useTheme';
-import { useDataManagement } from '@/hooks';
+import { useDataManagement, useInstallPrompt } from '@/hooks';
 import { Button, Modal, Card } from '@components/common';
 import {
   Palette,
@@ -16,7 +16,11 @@ import {
   Info,
   FileText,
   Bug,
-  AlertTriangle
+  AlertTriangle,
+  Smartphone,
+  Download as DownloadIcon,
+  CheckCircle,
+  Music
 } from 'lucide-react';
 
 export const Settings = () => {
@@ -31,6 +35,7 @@ export const Settings = () => {
     getStorageInfo,
     formatBytes
   } = useDataManagement();
+  const { isInstallable, isInstalled, promptInstall } = useInstallPrompt();
 
   const [showClearConfirm, setShowClearConfirm] = useState(false);
   const [showImportModal, setShowImportModal] = useState(false);
@@ -108,6 +113,73 @@ export const Settings = () => {
             </label>
           </div>
         </Card>
+
+        {/* Install App */}
+        {!isInstalled && (
+          <Card padding="md" className="border-2 border-primary/20">
+            <div className="flex items-center gap-2 mb-4">
+              <Smartphone className="w-5 h-5 text-primary" />
+              <h3 className="font-semibold">Install App</h3>
+            </div>
+            <div className="space-y-4">
+              <div className="flex items-start gap-3 p-3 bg-primary/10 rounded-lg">
+                <Music className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
+                <div>
+                  <p className="font-medium text-sm mb-1">Enable Background Playback</p>
+                  <p className="text-xs text-text-light-secondary dark:text-text-dark-secondary">
+                    Install the app to keep music playing when you switch tabs or lock your screen
+                  </p>
+                </div>
+              </div>
+              <div className="space-y-2 text-sm text-text-light-secondary dark:text-text-dark-secondary">
+                <div className="flex items-start gap-2">
+                  <CheckCircle className="w-4 h-4 text-primary flex-shrink-0 mt-0.5" />
+                  <span>Works offline with cached content</span>
+                </div>
+                <div className="flex items-start gap-2">
+                  <CheckCircle className="w-4 h-4 text-primary flex-shrink-0 mt-0.5" />
+                  <span>Faster loading and better performance</span>
+                </div>
+                <div className="flex items-start gap-2">
+                  <CheckCircle className="w-4 h-4 text-primary flex-shrink-0 mt-0.5" />
+                  <span>Control playback from lock screen</span>
+                </div>
+              </div>
+              {isInstallable ? (
+                <Button
+                  variant="primary"
+                  className="w-full gap-2"
+                  onClick={promptInstall}
+                >
+                  <DownloadIcon className="w-4 h-4" />
+                  Install Now
+                </Button>
+              ) : (
+                <div className="p-3 bg-background-light-tertiary dark:bg-background-dark-tertiary rounded-lg text-center">
+                  <p className="text-xs text-text-light-secondary dark:text-text-dark-secondary">
+                    To install, open this site in Chrome, Safari, or Edge and look for the install option in your browser menu
+                  </p>
+                </div>
+              )}
+            </div>
+          </Card>
+        )}
+
+        {isInstalled && (
+          <Card padding="md" className="border-2 border-primary/20">
+            <div className="flex items-center gap-3">
+              <div className="p-3 rounded-full bg-primary/10">
+                <CheckCircle className="w-6 h-6 text-primary" />
+              </div>
+              <div className="flex-1">
+                <h3 className="font-semibold">App Installed</h3>
+                <p className="text-sm text-text-light-secondary dark:text-text-dark-secondary">
+                  Background playback is enabled
+                </p>
+              </div>
+            </div>
+          </Card>
+        )}
 
         {/* Data Management */}
         <Card padding="md">

@@ -20,6 +20,7 @@ export default defineConfig({
         orientation: 'portrait',
         start_url: '/',
         scope: '/',
+        categories: ['music', 'entertainment'],
         icons: [
           {
             src: 'pwa-192x192.png',

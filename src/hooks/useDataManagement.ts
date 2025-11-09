@@ -1,12 +1,10 @@
 import { useCallback, useState } from 'react';
 import { databaseService } from '@/services/database';
-import { useToast } from '@components/common';
 
 export const useDataManagement = () => {
   const [isExporting, setIsExporting] = useState(false);
   const [isImporting, setIsImporting] = useState(false);
   const [storageInfo, setStorageInfo] = useState<{ used: number; quota: number } | null>(null);
-  const { showToast } = useToast();
 
   const exportData = useCallback(async () => {
     setIsExporting(true);
@@ -24,17 +22,15 @@ export const useDataManagement = () => {
       document.body.removeChild(link);
       URL.revokeObjectURL(url);
 
-      showToast({ message: 'Data exported successfully', type: 'success' });
-
       // Update last backup time
       await databaseService.updatePreferences({ lastBackup: new Date() });
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Failed to export data';
-      showToast({ message, type: 'error' });
+      console.error('Export error:', message);
     } finally {
       setIsExporting(false);
     }
-  }, [showToast]);
+  }, []);
 
   const importData = useCallback(async (file: File, mergeMode: 'replace' | 'merge' = 'merge') => {
     setIsImporting(true);
@@ -55,33 +51,27 @@ export const useDataManagement = () => {
       // Import data
       await databaseService.importData(data);
 
-      showToast({
-        message: `Data ${mergeMode === 'replace' ? 'restored' : 'imported'} successfully`,
-        type: 'success'
-      });
-
       // Reload page to refresh all data
       setTimeout(() => window.location.reload(), 1000);
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Failed to import data';
-      showToast({ message, type: 'error' });
+      console.error('Import error:', message);
     } finally {
       setIsImporting(false);
     }
-  }, [showToast]);
+  }, []);
 
   const clearAllData = useCallback(async () => {
     try {
       await databaseService.clearAllData();
-      showToast({ message: 'All data cleared', type: 'success' });
 
       // Reload page
       setTimeout(() => window.location.reload(), 1000);
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Failed to clear data';
-      showToast({ message, type: 'error' });
+      console.error('Clear data error:', message);
     }
-  }, [showToast]);
+  }, []);
 
   const getStorageInfo = useCallback(async () => {
     try {
@@ -112,13 +102,11 @@ export const useDataManagement = () => {
       link.click();
       document.body.removeChild(link);
       URL.revokeObjectURL(url);
-
-      showToast({ message: 'Playlist exported', type: 'success' });
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Failed to export playlist';
-      showToast({ message, type: 'error' });
+      console.error('Export playlist error:', message);
     }
-  }, [showToast]);
+  }, []);
 
   const exportPlaylistAsCSV = useCallback(async (playlistId: string) => {
     try {
@@ -152,13 +140,11 @@ export const useDataManagement = () => {
       link.click();
       document.body.removeChild(link);
       URL.revokeObjectURL(url);
-
-      showToast({ message: 'Playlist exported as CSV', type: 'success' });
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Failed to export playlist';
-      showToast({ message, type: 'error' });
+      console.error('Export playlist as CSV error:', message);
     }
-  }, [showToast]);
+  }, []);
 
   const formatBytes = useCallback((bytes: number): string => {
     if (bytes === 0) return '0 Bytes';

@@ -9,6 +9,16 @@ import { useDebounce, useInfiniteScroll, useVoiceSearch, useSearchHistory } from
 import { usePlayer } from '@/contexts/PlayerContext';
 import { youtubeService } from '@services/youtube';
 import type { Video, SearchFilters as Filters, SearchResult } from '@/types';
+import {
+  Mic,
+  MicOff,
+  SlidersHorizontal,
+  Search as SearchIcon,
+  AlertCircle,
+  SearchX,
+  Loader2,
+  RefreshCw
+} from 'lucide-react';
 
 export const Search = () => {
   const [query, setQuery] = useState('');
@@ -159,16 +169,27 @@ export const Search = () => {
   return (
     <div className="p-4 pb-20">
       {/* Search Bar with Voice */}
-      <div className="mb-4">
-        <div className="flex space-x-2">
-          <div className="flex-1">
+      <div className="mb-6">
+        <div className="flex gap-2">
+          <div className="flex-1 relative">
+            <div className="absolute left-3 top-1/2 -translate-y-1/2 text-text-light-secondary dark:text-text-dark-secondary">
+              <SearchIcon className="w-5 h-5" />
+            </div>
             <input
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search for songs, artists, or albums..."
-              className="input-field"
+              className="input-field pl-11 pr-4"
             />
+            {query && (
+              <button
+                onClick={() => setQuery('')}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-text-light-secondary dark:text-text-dark-secondary hover:text-primary transition-colors"
+              >
+                <SearchX className="w-5 h-5" />
+              </button>
+            )}
           </div>
 
           {isVoiceSupported && (
@@ -176,10 +197,14 @@ export const Search = () => {
               variant={isListening ? 'primary' : 'secondary'}
               size="md"
               onClick={handleVoiceSearch}
-              className="!px-3"
+              className="gap-2"
               aria-label="Voice search"
             >
-              <span className="text-xl">{isListening ? '🔴' : '🎤'}</span>
+              {isListening ? (
+                <MicOff className="w-5 h-5" />
+              ) : (
+                <Mic className="w-5 h-5" />
+              )}
             </Button>
           )}
 
@@ -187,15 +212,22 @@ export const Search = () => {
             variant="secondary"
             size="md"
             onClick={() => setShowFilters(true)}
-            className="!px-3"
+            className="gap-2"
             aria-label="Filters"
           >
-            <span className="text-xl">⚙️</span>
+            <SlidersHorizontal className="w-5 h-5" />
           </Button>
         </div>
 
         {isListening && (
-          <p className="mt-2 text-sm text-primary">Listening... Speak now!</p>
+          <div className="mt-3 flex items-center gap-2 text-primary">
+            <div className="flex gap-1">
+              <span className="w-1 h-4 bg-primary rounded-full animate-pulse" style={{ animationDelay: '0ms' }}></span>
+              <span className="w-1 h-4 bg-primary rounded-full animate-pulse" style={{ animationDelay: '150ms' }}></span>
+              <span className="w-1 h-4 bg-primary rounded-full animate-pulse" style={{ animationDelay: '300ms' }}></span>
+            </div>
+            <p className="text-sm font-medium">Listening... Speak now!</p>
+          </div>
         )}
       </div>
 
@@ -211,9 +243,19 @@ export const Search = () => {
       {/* Error State */}
       {error && (
         <div className="text-center py-12">
-          <span className="text-6xl mb-4 block">⚠️</span>
-          <p className="text-text-light-secondary dark:text-text-dark-secondary mb-4">{error}</p>
-          <Button onClick={() => handleSearch(query)}>Retry</Button>
+          <div className="flex justify-center mb-4">
+            <div className="p-4 rounded-full bg-red-500/10">
+              <AlertCircle className="w-12 h-12 text-red-500" />
+            </div>
+          </div>
+          <h3 className="text-lg font-semibold mb-2">Oops! Something went wrong</h3>
+          <p className="text-text-light-secondary dark:text-text-dark-secondary mb-6 max-w-md mx-auto">
+            {error}
+          </p>
+          <Button onClick={() => handleSearch(query)} className="gap-2">
+            <RefreshCw className="w-4 h-4" />
+            Try Again
+          </Button>
         </div>
       )}
 
@@ -233,9 +275,18 @@ export const Search = () => {
 
           {/* Loading State */}
           {isLoading && (
-            <div className="grid grid-cols-1 gap-3">
+            <div className="space-y-3">
               {[...Array(5)].map((_, i) => (
-                <div key={i} className="skeleton h-24 rounded-lg" />
+                <div key={i} className="card p-4">
+                  <div className="flex gap-3">
+                    <div className="skeleton w-20 h-20 rounded-lg" />
+                    <div className="flex-1 space-y-2">
+                      <div className="skeleton h-4 w-3/4 rounded" />
+                      <div className="skeleton h-3 w-1/2 rounded" />
+                      <div className="skeleton h-3 w-1/4 rounded" />
+                    </div>
+                  </div>
+                </div>
               ))}
             </div>
           )}
@@ -244,9 +295,13 @@ export const Search = () => {
           {searchResult?.nextPageToken && !isLoading && (
             <div ref={infiniteScrollRef} className="py-4 text-center">
               {isLoadingMore ? (
-                <div className="skeleton h-24 rounded-lg" />
+                <div className="flex justify-center items-center gap-2 text-primary">
+                  <Loader2 className="w-5 h-5 animate-spin" />
+                  <span className="text-sm font-medium">Loading more...</span>
+                </div>
               ) : (
-                <Button onClick={handleLoadMore} variant="secondary">
+                <Button onClick={handleLoadMore} variant="secondary" className="gap-2">
+                  <RefreshCw className="w-4 h-4" />
                   Load More
                 </Button>
               )}
@@ -256,9 +311,14 @@ export const Search = () => {
           {/* No Results */}
           {!isLoading && videos.length === 0 && hasSearched.current && !error && (
             <div className="text-center py-12">
-              <span className="text-6xl mb-4 block">🎵</span>
-              <p className="text-text-light-secondary dark:text-text-dark-secondary">
-                No results found. Try a different search term.
+              <div className="flex justify-center mb-4">
+                <div className="p-4 rounded-full bg-primary/10">
+                  <SearchX className="w-12 h-12 text-primary" />
+                </div>
+              </div>
+              <h3 className="text-lg font-semibold mb-2">No results found</h3>
+              <p className="text-text-light-secondary dark:text-text-dark-secondary max-w-md mx-auto">
+                We couldn't find any songs matching "{query}". Try a different search term or adjust your filters.
               </p>
             </div>
           )}

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { SearchFilters as Filters } from '@/types';
 import { Button } from '@components/common';
+import { Clock, Calendar, ArrowUpDown, RotateCcw, Check } from 'lucide-react';
 
 interface SearchFiltersProps {
   filters: Filters;
@@ -28,7 +29,10 @@ export const SearchFilters = ({ filters, onFiltersChange, onClose }: SearchFilte
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="font-semibold mb-3">Duration</h3>
+        <div className="flex items-center gap-2 mb-3">
+          <Clock className="w-5 h-5 text-primary" />
+          <h3 className="font-semibold">Duration</h3>
+        </div>
         <div className="space-y-2">
           {[
             { value: 'any', label: 'Any duration' },
@@ -36,7 +40,10 @@ export const SearchFilters = ({ filters, onFiltersChange, onClose }: SearchFilte
             { value: 'medium', label: 'Medium (4-20 minutes)' },
             { value: 'long', label: 'Long (> 20 minutes)' }
           ].map((option) => (
-            <label key={option.value} className="flex items-center space-x-3 cursor-pointer">
+            <label
+              key={option.value}
+              className="flex items-center gap-3 cursor-pointer p-2 rounded-lg hover:bg-background-light-secondary dark:hover:bg-background-dark-secondary transition-colors"
+            >
               <input
                 type="radio"
                 name="duration"
@@ -45,16 +52,19 @@ export const SearchFilters = ({ filters, onFiltersChange, onClose }: SearchFilte
                 onChange={(e) =>
                   setLocalFilters({ ...localFilters, duration: e.target.value as any })
                 }
-                className="accent-primary"
+                className="accent-primary w-4 h-4"
               />
-              <span>{option.label}</span>
+              <span className="text-sm">{option.label}</span>
             </label>
           ))}
         </div>
       </div>
 
       <div>
-        <h3 className="font-semibold mb-3">Upload Date</h3>
+        <div className="flex items-center gap-2 mb-3">
+          <Calendar className="w-5 h-5 text-primary" />
+          <h3 className="font-semibold">Upload Date</h3>
+        </div>
         <div className="space-y-2">
           {[
             { value: 'any', label: 'Any time' },
@@ -63,7 +73,10 @@ export const SearchFilters = ({ filters, onFiltersChange, onClose }: SearchFilte
             { value: 'month', label: 'This month' },
             { value: 'year', label: 'This year' }
           ].map((option) => (
-            <label key={option.value} className="flex items-center space-x-3 cursor-pointer">
+            <label
+              key={option.value}
+              className="flex items-center gap-3 cursor-pointer p-2 rounded-lg hover:bg-background-light-secondary dark:hover:bg-background-dark-secondary transition-colors"
+            >
               <input
                 type="radio"
                 name="uploadDate"
@@ -72,16 +85,19 @@ export const SearchFilters = ({ filters, onFiltersChange, onClose }: SearchFilte
                 onChange={(e) =>
                   setLocalFilters({ ...localFilters, uploadDate: e.target.value as any })
                 }
-                className="accent-primary"
+                className="accent-primary w-4 h-4"
               />
-              <span>{option.label}</span>
+              <span className="text-sm">{option.label}</span>
             </label>
           ))}
         </div>
       </div>
 
       <div>
-        <h3 className="font-semibold mb-3">Sort By</h3>
+        <div className="flex items-center gap-2 mb-3">
+          <ArrowUpDown className="w-5 h-5 text-primary" />
+          <h3 className="font-semibold">Sort By</h3>
+        </div>
         <div className="space-y-2">
           {[
             { value: 'relevance', label: 'Relevance' },
@@ -89,7 +105,10 @@ export const SearchFilters = ({ filters, onFiltersChange, onClose }: SearchFilte
             { value: 'viewCount', label: 'View count' },
             { value: 'rating', label: 'Rating' }
           ].map((option) => (
-            <label key={option.value} className="flex items-center space-x-3 cursor-pointer">
+            <label
+              key={option.value}
+              className="flex items-center gap-3 cursor-pointer p-2 rounded-lg hover:bg-background-light-secondary dark:hover:bg-background-dark-secondary transition-colors"
+            >
               <input
                 type="radio"
                 name="sortBy"
@@ -98,20 +117,22 @@ export const SearchFilters = ({ filters, onFiltersChange, onClose }: SearchFilte
                 onChange={(e) =>
                   setLocalFilters({ ...localFilters, sortBy: e.target.value as any })
                 }
-                className="accent-primary"
+                className="accent-primary w-4 h-4"
               />
-              <span>{option.label}</span>
+              <span className="text-sm">{option.label}</span>
             </label>
           ))}
         </div>
       </div>
 
-      <div className="flex space-x-3 pt-4">
-        <Button variant="secondary" onClick={handleReset} className="flex-1">
+      <div className="flex gap-3 pt-4 border-t border-background-light-tertiary dark:border-background-dark-tertiary">
+        <Button variant="secondary" onClick={handleReset} className="flex-1 gap-2">
+          <RotateCcw className="w-4 h-4" />
           Reset
         </Button>
-        <Button variant="primary" onClick={handleApply} className="flex-1">
-          Apply Filters
+        <Button variant="primary" onClick={handleApply} className="flex-1 gap-2">
+          <Check className="w-4 h-4" />
+          Apply
         </Button>
       </div>
     </div>

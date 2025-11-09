@@ -2,13 +2,11 @@ import { useState, useEffect, useCallback } from 'react';
 import { databaseService } from '@/services/database';
 import type { LibraryTrack } from '@/services/database';
 import type { Video } from '@/types';
-import { useToast } from '@components/common';
 
 export const useLibrary = () => {
   const [tracks, setTracks] = useState<LibraryTrack[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const { showToast } = useToast();
 
   const loadTracks = useCallback(async () => {
     setIsLoading(true);
@@ -19,11 +17,11 @@ export const useLibrary = () => {
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Failed to load library';
       setError(message);
-      showToast({ message, type: 'error' });
+      console.error('Load library error:', message);
     } finally {
       setIsLoading(false);
     }
-  }, [showToast]);
+  }, []);
 
   const addTrack = useCallback(async (video: Video) => {
     setIsLoading(true);
@@ -31,15 +29,14 @@ export const useLibrary = () => {
     try {
       await databaseService.addTrackToLibrary(video);
       await loadTracks();
-      showToast({ message: 'Added to library', type: 'success' });
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Failed to add track';
       setError(message);
-      showToast({ message, type: 'error' });
+      console.error('Add track error:', message);
     } finally {
       setIsLoading(false);
     }
-  }, [loadTracks, showToast]);
+  }, [loadTracks]);
 
   const removeTrack = useCallback(async (videoId: string) => {
     setIsLoading(true);
@@ -47,15 +44,14 @@ export const useLibrary = () => {
     try {
       await databaseService.removeTrackFromLibrary(videoId);
       await loadTracks();
-      showToast({ message: 'Removed from library', type: 'success' });
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Failed to remove track';
       setError(message);
-      showToast({ message, type: 'error' });
+      console.error('Remove track error:', message);
     } finally {
       setIsLoading(false);
     }
-  }, [loadTracks, showToast]);
+  }, [loadTracks]);
 
   const toggleFavorite = useCallback(async (videoId: string) => {
     setIsLoading(true);
@@ -63,18 +59,15 @@ export const useLibrary = () => {
     try {
       const isFavorite = await databaseService.toggleFavorite(videoId);
       await loadTracks();
-      showToast({
-        message: isFavorite ? 'Added to favorites' : 'Removed from favorites',
-        type: 'success'
-      });
+      console.log(isFavorite ? 'Added to favorites' : 'Removed from favorites');
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Failed to toggle favorite';
       setError(message);
-      showToast({ message, type: 'error' });
+      console.error('Toggle favorite error:', message);
     } finally {
       setIsLoading(false);
     }
-  }, [loadTracks, showToast]);
+  }, [loadTracks]);
 
   const incrementPlayCount = useCallback(async (videoId: string) => {
     try {
@@ -94,11 +87,11 @@ export const useLibrary = () => {
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Failed to load recently played';
       setError(message);
-      showToast({ message, type: 'error' });
+      console.error('Load recently played error:', message);
     } finally {
       setIsLoading(false);
     }
-  }, [showToast]);
+  }, []);
 
   const getMostPlayed = useCallback(async (limit: number = 100) => {
     setIsLoading(true);
@@ -109,11 +102,11 @@ export const useLibrary = () => {
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Failed to load most played';
       setError(message);
-      showToast({ message, type: 'error' });
+      console.error('Load most played error:', message);
     } finally {
       setIsLoading(false);
     }
-  }, [showToast]);
+  }, []);
 
   const getRecentlyAdded = useCallback(async (limit: number = 50) => {
     setIsLoading(true);
@@ -124,11 +117,11 @@ export const useLibrary = () => {
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Failed to load recently added';
       setError(message);
-      showToast({ message, type: 'error' });
+      console.error('Load recently added error:', message);
     } finally {
       setIsLoading(false);
     }
-  }, [showToast]);
+  }, []);
 
   const getFavorites = useCallback(async () => {
     setIsLoading(true);
@@ -139,11 +132,11 @@ export const useLibrary = () => {
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Failed to load favorites';
       setError(message);
-      showToast({ message, type: 'error' });
+      console.error('Load favorites error:', message);
     } finally {
       setIsLoading(false);
     }
-  }, [showToast]);
+  }, []);
 
   const getNeverPlayed = useCallback(async () => {
     setIsLoading(true);
@@ -154,11 +147,11 @@ export const useLibrary = () => {
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Failed to load never played';
       setError(message);
-      showToast({ message, type: 'error' });
+      console.error('Load never played error:', message);
     } finally {
       setIsLoading(false);
     }
-  }, [showToast]);
+  }, []);
 
   useEffect(() => {
     loadTracks();

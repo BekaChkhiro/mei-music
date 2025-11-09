@@ -9,3 +9,4 @@ export { usePlaylist } from './usePlaylist';
 export { useLibrary } from './useLibrary';
 export { useStatistics } from './useStatistics';
 export { useDataManagement } from './useDataManagement';
+export { usePageVisibility } from './usePageVisibility';
