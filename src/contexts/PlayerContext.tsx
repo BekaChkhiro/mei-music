@@ -2,7 +2,6 @@ import { createContext, useContext, useState, useEffect, useCallback, useRef } f
 import type { ReactNode } from 'react';
 import type { PlayerState, PlayerControls, Video } from '@/types';
 import { youtubePlayerService } from '@services/player';
-import { useToast } from '@components/common';
 import { useMediaSession } from '@/hooks/useMediaSession';
 
 interface PlayerContextType extends PlayerState {
@@ -15,7 +14,6 @@ const STORAGE_KEY = 'player_queue';
 const VOLUME_STORAGE_KEY = 'player_volume';
 
 export const PlayerProvider = ({ children }: { children: ReactNode }) => {
-  const { showToast } = useToast();
   const playerInitialized = useRef(false);
   const updateInterval = useRef<ReturnType<typeof setInterval> | null>(null);
 
@@ -123,8 +121,6 @@ export const PlayerProvider = ({ children }: { children: ReactNode }) => {
       isLoading: false,
       isPlaying: false
     }));
-
-    showToast({ message, type: 'error' });
   }, []);
 
   const handleQualityChange = useCallback((_event: any) => {
@@ -141,8 +137,8 @@ export const PlayerProvider = ({ children }: { children: ReactNode }) => {
       setState((prev) => ({ ...prev, isLoading: true, error: null }));
       await youtubePlayerService.play();
     } catch (error) {
+      console.error('Failed to play video:', error);
       setState((prev) => ({ ...prev, isLoading: false }));
-      showToast({ message: 'Failed to play video', type: 'error' });
     }
   }, []);
 
@@ -245,10 +241,9 @@ export const PlayerProvider = ({ children }: { children: ReactNode }) => {
       } catch (error) {
         console.error('Failed to play track:', error);
         setState((prev) => ({ ...prev, isLoading: false }));
-        showToast({ message: 'Failed to load video', type: 'error' });
       }
     },
-    [state.volume, state.isMuted, handleStateChange, handleError, handleQualityChange, showToast]
+    [state.volume, state.isMuted, handleStateChange, handleError, handleQualityChange]
   );
 
   const nextTrack = useCallback(() => {
@@ -323,7 +318,6 @@ export const PlayerProvider = ({ children }: { children: ReactNode }) => {
       ...prev,
       queue: [...prev.queue, video]
     }));
-    showToast({ message: `Added "${video.title}" to queue`, type: 'success' });
   }, []);
 
   const removeFromQueue = useCallback((index: number) => {
@@ -375,7 +369,6 @@ export const PlayerProvider = ({ children }: { children: ReactNode }) => {
       queue: [],
       currentIndex: -1
     }));
-    showToast({ message: 'Queue cleared', type: 'info' });
   }, []);
 
   const playFromQueue = useCallback(

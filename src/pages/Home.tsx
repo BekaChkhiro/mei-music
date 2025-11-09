@@ -26,7 +26,6 @@ export const Home = () => {
       setTrendingVideos(videos);
     } catch (error) {
       console.error('Failed to load trending music:', error);
-      showToast({ message: 'Failed to load trending music', type: 'error' });
     } finally {
       setIsLoadingTrending(false);
     }
@@ -39,7 +38,6 @@ export const Home = () => {
 
   const handleVideoClick = (video: Video) => {
     controls.playTrack(video);
-    showToast({ message: `Now playing: ${video.title}`, type: 'success' });
   };
 
   const handleCategoryClick = (category: string) => {

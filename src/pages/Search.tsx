@@ -4,7 +4,7 @@ import {
   SearchHistory,
   VideoCard
 } from '@components/search';
-import { Modal, Button, useToast } from '@components/common';
+import { Modal, Button } from '@components/common';
 import { useDebounce, useInfiniteScroll, useVoiceSearch, useSearchHistory } from '@hooks/index';
 import { usePlayer } from '@/contexts/PlayerContext';
 import { youtubeService } from '@services/youtube';
@@ -26,7 +26,6 @@ export const Search = () => {
 
   const debouncedQuery = useDebounce(query, 500);
   const { history, addToHistory, clearHistory } = useSearchHistory();
-  const { showToast } = useToast();
   const { controls } = usePlayer();
   const {
     isSupported: isVoiceSupported,
@@ -71,7 +70,6 @@ export const Search = () => {
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Failed to search videos';
       setError(errorMessage);
-      showToast({ message: errorMessage, type: 'error' });
     } finally {
       setIsLoading(false);
     }
@@ -92,7 +90,7 @@ export const Search = () => {
       setSearchResult(result);
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Failed to load more videos';
-      showToast({ message: errorMessage, type: 'error' });
+      console.error('Failed to load more videos:', errorMessage);
     } finally {
       setIsLoadingMore(false);
     }
@@ -104,19 +102,18 @@ export const Search = () => {
   });
 
   const handleVideoClick = (video: Video) => {
-    // Play the video immediately
+    // Add to queue and play immediately
+    controls.addToQueue(video);
     controls.playTrack(video);
-    showToast({ message: `Now playing: ${video.title}`, type: 'success' });
   };
 
   const handleAddToQueue = (video: Video) => {
     controls.addToQueue(video);
-    showToast({ message: `Added "${video.title}" to queue`, type: 'success' });
   };
 
   const handleAddToPlaylist = (video: Video) => {
     // TODO: Show playlist selection modal
-    showToast({ message: `Add "${video.title}" to playlist`, type: 'info' });
+    console.log('Add to playlist:', video.title);
   };
 
   const handleShare = async (video: Video) => {
@@ -133,7 +130,6 @@ export const Search = () => {
       }
     } else {
       await navigator.clipboard.writeText(url);
-      showToast({ message: 'Link copied to clipboard!', type: 'success' });
     }
   };
 
@@ -150,7 +146,6 @@ export const Search = () => {
 
   const handleClearHistory = async () => {
     await clearHistory();
-    showToast({ message: 'Search history cleared', type: 'success' });
   };
 
   const handleVoiceSearch = () => {

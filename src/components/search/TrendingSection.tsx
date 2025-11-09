@@ -1,10 +1,11 @@
 import type { Video } from '@/types';
+import type { ReactNode } from 'react';
 import { Card } from '@components/common';
 import { formatViewCount, getThumbnailUrl } from '@/utils';
 
 interface TrendingSectionProps {
   videos: Video[];
-  title: string;
+  title: ReactNode;
   onVideoClick: (video: Video) => void;
   isLoading?: boolean;
 }
