@@ -1,0 +1,22 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm create:*)",
+      "Bash(mv:*)",
+      "Bash(mv youtube-music-app/.* .)",
+      "Bash(rm:*)",
+      "Bash(npm install:*)",
+      "Bash(npx tailwindcss:*)",
+      "Bash(mkdir:*)",
+      "Bash(npm run build:*)",
+      "Bash(npm uninstall:*)",
+      "Bash(nvm install:*)",
+      "Bash(brew upgrade:*)",
+      "Bash(node --version)",
+      "Bash(/opt/homebrew/bin/node --version)",
+      "Bash(PATH=\"/opt/homebrew/bin:$PATH\" npm run dev:*)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}
