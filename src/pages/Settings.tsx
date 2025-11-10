@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { useTheme } from '@hooks/useTheme';
 import { useDataManagement, useInstallPrompt } from '@/hooks';
-import { Button, Modal, Card } from '@components/common';
+import { Button, Modal, Card, ColorThemeSelector } from '@components/common';
 import {
   Palette,
   Sun,
@@ -111,6 +111,11 @@ export const Settings = () => {
               <Monitor className="w-5 h-5" />
               <span>System Default</span>
             </label>
+          </div>
+
+          {/* Color Theme Selector */}
+          <div className="mt-6 pt-6 border-t border-background-light-tertiary dark:border-background-dark-tertiary">
+            <ColorThemeSelector />
           </div>
         </Card>
 

@@ -57,7 +57,7 @@
   .btn-primary {
     @apply bg-primary hover:bg-primary-dark text-white font-semibold py-3 px-6 rounded-lg
            min-h-touch min-w-touch transition-all duration-200 active:scale-95
-           hover:shadow-lg hover:shadow-primary/50 flex items-center justify-center gap-2;
+           hover:shadow-lg hover:shadow-primary flex items-center justify-center gap-2;
   }
 
   .btn-secondary {
@@ -75,14 +75,14 @@
   }
 
   .btn-icon-primary {
-    @apply btn-icon hover:bg-primary/10 text-primary;
+    @apply btn-icon text-primary;
   }
 
   /* Enhanced Input */
   .input-field {
     @apply w-full bg-background-light-secondary dark:bg-background-dark-secondary
            text-text-light dark:text-text-dark border-2 border-transparent
-           focus:border-primary focus:ring-2 focus:ring-primary/20 rounded-lg px-4 py-2
+           focus:border-primary focus:ring-2 focus:ring-primary rounded-lg px-4 py-2
            outline-none transition-all duration-200;
   }
 
@@ -90,7 +90,7 @@
   .card {
     @apply bg-background-light-secondary dark:bg-background-dark-secondary rounded-xl
            shadow-lg p-4 transition-all duration-200 border border-transparent
-           hover:shadow-xl hover:border-primary/10;
+           hover:shadow-xl hover:border-primary;
   }
 
   .card-elevated {

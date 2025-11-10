@@ -4,10 +4,14 @@ import { Header, BottomBar } from '@components/layout';
 import { MiniPlayer, FullPlayer } from '@components/player';
 import { Home, Search, Library, Settings } from '@pages/index';
 import { useInstallPrompt } from '@hooks/useInstallPrompt';
+import { useColorTheme } from '@hooks/useColorTheme';
 import { PlayerProvider } from '@/contexts/PlayerContext';
 
 function App() {
   const { isInstallable, promptInstall } = useInstallPrompt();
+
+  // Initialize color theme on app load
+  useColorTheme();
 
   return (
     <ErrorBoundary>

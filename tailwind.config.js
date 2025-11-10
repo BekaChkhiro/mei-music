@@ -9,9 +9,9 @@ export default {
     extend: {
       colors: {
         primary: {
-          DEFAULT: '#8B5CF6',
-          dark: '#7C3AED',
-          light: '#A78BFA',
+          DEFAULT: 'var(--color-primary)',
+          dark: 'var(--color-primary-dark)',
+          light: 'var(--color-primary-light)',
           50: '#FAF5FF',
           100: '#F3E8FF',
           200: '#E9D5FF',
@@ -24,9 +24,9 @@ export default {
           900: '#581C87',
         },
         accent: {
-          DEFAULT: '#F59E0B',
-          light: '#FBBF24',
-          dark: '#D97706',
+          DEFAULT: 'var(--color-accent)',
+          light: 'var(--color-accent-light)',
+          dark: 'var(--color-accent-dark)',
         },
         success: '#10B981',
         error: '#EF4444',
@@ -61,9 +61,9 @@ export default {
         '5xl': ['3rem', { lineHeight: '1' }],
       },
       backgroundImage: {
-        'gradient-primary': 'linear-gradient(135deg, #8B5CF6 0%, #7C3AED 100%)',
-        'gradient-radial': 'radial-gradient(circle, #A78BFA 0%, #8B5CF6 100%)',
-        'gradient-accent': 'linear-gradient(135deg, #F59E0B 0%, #D97706 100%)',
+        'gradient-primary': 'linear-gradient(135deg, var(--color-gradient-from) 0%, var(--color-gradient-to) 100%)',
+        'gradient-radial': 'radial-gradient(circle, var(--color-primary-light) 0%, var(--color-primary) 100%)',
+        'gradient-accent': 'linear-gradient(135deg, var(--color-accent) 0%, var(--color-accent-dark) 100%)',
       },
       keyframes: {
         shimmer: {
@@ -120,8 +120,11 @@ export default {
       },
       boxShadow: {
         'soft': '0 2px 15px -3px rgba(0, 0, 0, 0.07), 0 10px 20px -2px rgba(0, 0, 0, 0.04)',
-        'primary': '0 10px 40px -10px rgba(139, 92, 246, 0.5)',
-        'accent': '0 10px 40px -10px rgba(245, 158, 11, 0.5)',
+        'primary': '0 10px 40px -10px var(--color-primary-shadow)',
+        'accent': '0 10px 40px -10px var(--color-accent-shadow)',
+      },
+      ringWidth: {
+        '3': '3px',
       },
     },
   },
