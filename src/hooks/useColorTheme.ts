@@ -1,8 +1,9 @@
-import { useState, useEffect } from 'react';
-import type { ColorThemeName } from '../types/themes';
+import { useState, useEffect, useCallback } from 'react';
+import type { ColorThemeConfig } from '../types/themes';
 import { COLOR_THEMES, DEFAULT_COLOR_THEME } from '../types/themes';
 
 const STORAGE_KEY = 'colorTheme';
+const CUSTOM_THEMES_KEY = 'customColorThemes';
 
 // Helper function to convert hex to rgba
 const hexToRgba = (hex: string, alpha: number): string => {
@@ -13,8 +14,7 @@ const hexToRgba = (hex: string, alpha: number): string => {
 };
 
 // Apply CSS variables to the root element
-const applyColorTheme = (themeName: ColorThemeName) => {
-  const theme = COLOR_THEMES[themeName];
+const applyColorThemeConfig = (theme: ColorThemeConfig) => {
   const root = document.documentElement;
 
   // Set primary colors
@@ -37,11 +37,21 @@ const applyColorTheme = (themeName: ColorThemeName) => {
 };
 
 export const useColorTheme = () => {
-  const [colorTheme, setColorThemeState] = useState<ColorThemeName>(() => {
+  const [customThemes, setCustomThemes] = useState<ColorThemeConfig[]>(() => {
+    try {
+      const stored = localStorage.getItem(CUSTOM_THEMES_KEY);
+      return stored ? JSON.parse(stored) : [];
+    } catch (error) {
+      console.error('Error reading custom themes from localStorage:', error);
+      return [];
+    }
+  });
+
+  const [colorTheme, setColorThemeState] = useState<string>(() => {
     try {
       const stored = localStorage.getItem(STORAGE_KEY);
-      if (stored && stored in COLOR_THEMES) {
-        return stored as ColorThemeName;
+      if (stored) {
+        return stored;
       }
     } catch (error) {
       console.error('Error reading color theme from localStorage:', error);
@@ -49,9 +59,24 @@ export const useColorTheme = () => {
     return DEFAULT_COLOR_THEME;
   });
 
+  // Get all themes (predefined + custom)
+  const allThemes = useCallback(() => {
+    const themes: Record<string, ColorThemeConfig> = { ...COLOR_THEMES };
+    customThemes.forEach(theme => {
+      if (theme.id) {
+        themes[theme.id] = theme;
+      }
+    });
+    return themes;
+  }, [customThemes]);
+
   useEffect(() => {
     // Apply the theme on mount and when it changes
-    applyColorTheme(colorTheme);
+    const themes = allThemes();
+    const theme = themes[colorTheme];
+    if (theme) {
+      applyColorThemeConfig(theme);
+    }
 
     // Save to localStorage
     try {
@@ -59,11 +84,37 @@ export const useColorTheme = () => {
     } catch (error) {
       console.error('Error saving color theme to localStorage:', error);
     }
-  }, [colorTheme]);
+  }, [colorTheme, allThemes]);
 
-  const setColorTheme = (theme: ColorThemeName) => {
-    if (theme in COLOR_THEMES) {
-      setColorThemeState(theme);
+  useEffect(() => {
+    // Save custom themes to localStorage
+    try {
+      localStorage.setItem(CUSTOM_THEMES_KEY, JSON.stringify(customThemes));
+    } catch (error) {
+      console.error('Error saving custom themes to localStorage:', error);
+    }
+  }, [customThemes]);
+
+  const setColorTheme = (themeId: string) => {
+    const themes = allThemes();
+    if (themes[themeId]) {
+      setColorThemeState(themeId);
+    }
+  };
+
+  const addCustomTheme = (theme: ColorThemeConfig) => {
+    setCustomThemes(prev => [...prev, theme]);
+    // Automatically switch to the new custom theme
+    if (theme.id) {
+      setColorThemeState(theme.id);
+    }
+  };
+
+  const removeCustomTheme = (themeId: string) => {
+    setCustomThemes(prev => prev.filter(t => t.id !== themeId));
+    // If the deleted theme was active, switch to default
+    if (colorTheme === themeId) {
+      setColorThemeState(DEFAULT_COLOR_THEME);
     }
   };
 
@@ -71,5 +122,9 @@ export const useColorTheme = () => {
     colorTheme,
     setColorTheme,
     availableThemes: COLOR_THEMES,
+    customThemes,
+    allThemes: allThemes(),
+    addCustomTheme,
+    removeCustomTheme,
   };
 };

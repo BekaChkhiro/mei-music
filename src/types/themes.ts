@@ -8,7 +8,7 @@ export type ColorThemeName =
   | 'blue';
 
 export interface ColorThemeConfig {
-  name: ColorThemeName;
+  name: ColorThemeName | string;
   displayName: string;
   primary: {
     light: string;
@@ -24,6 +24,8 @@ export interface ColorThemeConfig {
     from: string;
     to: string;
   };
+  isCustom?: boolean;
+  id?: string;
 }
 
 export const COLOR_THEMES: Record<ColorThemeName, ColorThemeConfig> = {
@@ -156,3 +158,40 @@ export const COLOR_THEMES: Record<ColorThemeName, ColorThemeConfig> = {
 };
 
 export const DEFAULT_COLOR_THEME: ColorThemeName = 'purple';
+
+// Helper function to adjust color brightness
+const adjustBrightness = (hex: string, percent: number): string => {
+  const num = parseInt(hex.replace('#', ''), 16);
+  const r = Math.min(255, Math.max(0, (num >> 16) + percent));
+  const g = Math.min(255, Math.max(0, ((num >> 8) & 0x00FF) + percent));
+  const b = Math.min(255, Math.max(0, (num & 0x0000FF) + percent));
+  return `#${((r << 16) | (g << 8) | b).toString(16).padStart(6, '0')}`;
+};
+
+// Helper function to create a custom theme from primary and accent colors
+export const createCustomTheme = (
+  primary: string,
+  accent: string,
+  name: string
+): ColorThemeConfig => {
+  return {
+    name: `custom-${Date.now()}`,
+    displayName: name,
+    primary: {
+      light: adjustBrightness(primary, 30),
+      DEFAULT: primary,
+      dark: adjustBrightness(primary, -20),
+    },
+    accent: {
+      light: adjustBrightness(accent, 30),
+      DEFAULT: accent,
+      dark: adjustBrightness(accent, -20),
+    },
+    gradient: {
+      from: primary,
+      to: accent,
+    },
+    isCustom: true,
+    id: `custom-${Date.now()}`,
+  };
+};

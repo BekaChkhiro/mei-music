@@ -6,3 +6,4 @@ export { ErrorBoundary } from './ErrorBoundary';
 export { Modal } from './Modal';
 export { ToastProvider, useToast } from './Toast';
 export { ColorThemeSelector } from './ColorThemeSelector';
+export { CustomThemeCreator } from './CustomThemeCreator';
