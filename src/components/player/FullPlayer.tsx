@@ -191,10 +191,26 @@ export const FullPlayer = () => {
 
             {/* Main Content */}
             <div className="flex-1 flex flex-col items-center justify-center px-6 pb-20">
-              {/* Album Art / Video Container */}
-              <div className="w-full max-w-md aspect-square mb-8 rounded-2xl overflow-hidden shadow-2xl bg-background-dark-tertiary">
-                {/* Placeholder for video player visualization */}
-                <div className="w-full h-full bg-gradient-to-br from-primary/20 to-transparent flex items-center justify-center">
+              {/* Album Art / Video Thumbnail */}
+              <div className="w-full max-w-md aspect-square mb-8 rounded-2xl overflow-hidden shadow-2xl bg-background-dark-tertiary relative group">
+                <img
+                  src={getThumbnailUrl(currentTrack.thumbnails) || currentTrack.thumbnail}
+                  alt={currentTrack.title}
+                  className="w-full h-full object-cover"
+                  onError={(e) => {
+                    // Fallback to gradient if image fails to load
+                    e.currentTarget.style.display = 'none';
+                    const parent = e.currentTarget.parentElement;
+                    if (parent) {
+                      const fallback = parent.querySelector('.fallback-gradient');
+                      if (fallback) {
+                        (fallback as HTMLElement).style.display = 'flex';
+                      }
+                    }
+                  }}
+                />
+                {/* Fallback gradient (hidden by default) */}
+                <div className="fallback-gradient absolute inset-0 bg-gradient-to-br from-primary/20 to-transparent items-center justify-center hidden">
                   <div className="text-center p-8">
                     <Music2 className="w-24 h-24 mx-auto mb-4 text-primary/50" strokeWidth={1.5} />
                     <p className="text-sm text-text-light-secondary dark:text-text-dark-secondary">
