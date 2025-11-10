@@ -23,6 +23,23 @@ import { formatDuration, getThumbnailUrl } from '@/utils';
 
 type Tab = 'playlists' | 'songs' | 'artists' | 'history';
 
+// Helper function to convert LibraryTrack to Video
+const convertLibraryTrackToVideo = (track: any): any => {
+  return {
+    id: track.videoId,
+    title: track.title,
+    artist: track.artist,
+    thumbnail: track.thumbnail,
+    thumbnails: track.thumbnails,
+    duration: track.duration,
+    durationSeconds: track.durationSeconds,
+    channelTitle: track.channelTitle,
+    channelId: track.channelTitle, // Using channelTitle as fallback
+    publishedAt: track.addedAt?.toISOString() || new Date().toISOString(),
+    tags: track.tags || []
+  };
+};
+
 export const Library = () => {
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState<Tab>('playlists');
@@ -74,7 +91,7 @@ export const Library = () => {
   };
 
   const handlePlayTrack = (track: typeof tracks[0]) => {
-    controls.playTrack(track);
+    controls.playTrack(convertLibraryTrackToVideo(track));
   };
 
   const groupTracksByArtist = () => {
@@ -471,8 +488,8 @@ export const Library = () => {
                     onClick={() => {
                       // Play all tracks from this artist
                       if (tracks.length > 0) {
-                        controls.playTrack(tracks[0]);
-                        tracks.slice(1).forEach(track => controls.addToQueue(track));
+                        controls.playTrack(convertLibraryTrackToVideo(tracks[0]));
+                        tracks.slice(1).forEach(track => controls.addToQueue(convertLibraryTrackToVideo(track)));
                       }
                     }}
                   >
